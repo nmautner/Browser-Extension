@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Extension Manager</title>
+  <style>
+    /* 1. Theme CSS Variables */
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e2029;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --button-inactive: #374151;
+      --button-inactive-text: #ffffff;
+    }
+
+    /* Light Theme Palette Overrides */
+    body.light-theme {
+      --bg-color: #fcf8f2;
+      --card-bg: #fffbf0;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --button-inactive: #eee7d8;
+      --button-inactive-text: #1f2937;
+    }
+
+    /* 2. Global Base Styles */
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* 3. Top Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+      transition: background-color 0.3s;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-title {
+      color: var(--text-main);
+      font-weight: bold;
+      font-size: 1.25rem;
+    }
+
+    .theme-toggle {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 4. Filter Toolbar */
+    .container1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-main);
+      max-width: 1200px;
+      margin: 1.5rem auto;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* Base style for ALL filter buttons */
+.filter-btn {
+  background-color: var(--button-inactive);
+  color: var(--button-inactive-text);
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 16px;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Highlight style for the active/selected filter button */
+.filter-btn.active-filter {
+  background-color: #ef4444; /* Red highlight */
+  color: #ffffff;
+}
+
+    /* 5. Cards Grid Layout */
+    .extensions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 2rem auto;
+    }
+
+    /* 6. Card Styling */
+    .card {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.3s;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .card-content h2 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.1rem;
+    }
+
+    .card-content p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+    }
+
+    .btn-remove {
+      background-color: transparent;
+      border: 1px solid var(--text-muted);
+      color: var(--text-main);
+      padding: 6px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* 7. Accessible Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #4b5563;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #ef4444;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="logo-container">
+      <img src="./assets/images/logo.svg" alt="Extensions logo icon" />
+      <span class="logo-title">Extensions</span>
+    </div>
+
+    <button class="theme-toggle" type="button" aria-label="Toggle dark/light theme">
+      <img src="./assets/images/icon-sun.svg" alt="Theme icon" />
+    </button>
+  </header>
+
+  <!-- Title & Filters Toolbar -->
+  <div class="container1">
+    <h1>Extensions List</h1>
+    <div class="filter-group">
+  <button class="filter-btn active-filter" id="filter-all">All</button>
+  <button class="filter-btn" id="filter-active">Active</button>
+  <button class="filter-btn" id="filter-inactive">Inactive</button>
+</div>
+  </div>
+
+  <!-- Dynamic Cards Grid -->
+  <main class="extensions-grid" id="extensions-grid">
+    <!-- Populated by script.js -->
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
